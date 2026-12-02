@@ -137,3 +137,18 @@ class ProtocolTests(unittest.TestCase):
             status = decode_status(frame(b"\x77\x00" + data))
             for key in ("remaining_range_wltc", "charging_power", "charging_time_remaining"):
                 self.assertIsNone(status[key])
+
+    def test_extended_status_and_fragmentation(self):
+        extended = frame(b"\x77\x00" + _data + bytes([1, 2, 3]))
+        self.assertEqual(decode_status(extended), decode_status(SAVED))
+        for split in range(len(extended) + 1):
+            buffer = FrameBuffer()
+            self.assertEqual(buffer.feed(extended[:split]) + buffer.feed(extended[split:]), [extended])
+        damaged = extended[:-3] + bytes([extended[-3] ^ 1]) + extended[-2:]
+        with self.assertRaises(ValueError):
+            decode_status(damaged)
+
+    def test_unobserved_lengths_still_rejected(self):
+        for length in (0, 69, 71, 72, 74, 80):
+            with self.assertRaises(ValueError):
+                decode_status(frame(b"\x77\x00" + bytes(length)))

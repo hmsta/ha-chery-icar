@@ -35,7 +35,9 @@ def decode_status(frame: bytes) -> dict[str, int | float | str | None]:
     if not valid_frame(frame) or frame[4:6] != b"\x77\x00":
         raise ValueError("Invalid status frame")
     data = frame[6:-2]
-    if len(data) != 70:
+    # Observed formats share the first 70 bytes; the 73-byte variant appends
+    # three currently uninterpreted bytes. CRC validation covers the full frame.
+    if len(data) not in (70, 73):
         raise ValueError(f"Unsupported status payload length: {len(data)}")
     mileage = int.from_bytes(data[16:19], "big")
     remaining_range = int.from_bytes(data[27:29], "big")

@@ -149,6 +149,10 @@ This is a configuration fragment, not complete ESPHome firmware. See the
 
 ## Compatibility and limitations
 
+Status payloads of 70 and 73 bytes are supported. Version 0.4.2 adds support for
+the 73-byte reply observed in December 2026; earlier versions reject it and show
+sensors as unavailable even when Bluetooth connects successfully.
+
 - Tire scaling and wheel positions were verified against the owner's CarLinko display.
   They may differ on other vehicles.
 - The vehicle may return cached readings. Polling successfully does not prove
